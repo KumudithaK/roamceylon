@@ -20,6 +20,12 @@ const contentSecurityPolicy=[
   ...(production?["upgrade-insecure-requests"]:[])
 ].join("; ");
 
+// The unlinked Eva rehearsal needs microphone and ElevenLabs access only here.
+const evaTestContentSecurityPolicy=contentSecurityPolicy
+  .replace("script-src 'self' 'unsafe-inline'", "script-src 'self' 'unsafe-inline' https://unpkg.com")
+  .replace("connect-src 'self'", "connect-src 'self' https://*.elevenlabs.io wss://*.elevenlabs.io")
+  .replace("frame-src https://www.youtube-nocookie.com", "frame-src https://www.youtube-nocookie.com https://*.elevenlabs.io");
+
 const securityHeaders=[
   {key:"Content-Security-Policy",value:contentSecurityPolicy},
   {key:"Referrer-Policy",value:"no-referrer"},
@@ -45,6 +51,12 @@ const nextConfig:NextConfig={
   },
   async headers(){return [
     {source:"/:path*",headers:securityHeaders},
+    {source:"/eva-test",headers:[
+      {key:"Content-Security-Policy",value:evaTestContentSecurityPolicy},
+      {key:"Permissions-Policy",value:"camera=(), microphone=(self), geolocation=()"},
+      {key:"X-Robots-Tag",value:"noindex, nofollow, noarchive"},
+      {key:"Cache-Control",value:"private, no-store, max-age=0"}
+    ]},
     ...(partnerDemo?[{source:"/",headers:[{key:"Permissions-Policy",value:"camera=(), microphone=(self), geolocation=()"},{key:"X-Robots-Tag",value:"noindex, nofollow, noarchive"}]}]:[]),
     {source:"/proposal/:path*",headers:[
       {key:"Cache-Control",value:"private, no-store, max-age=0"},
