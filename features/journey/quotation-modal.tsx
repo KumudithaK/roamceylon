@@ -17,6 +17,7 @@ import {journeyHandoffToJson,type JourneyQuotationHandoff} from "@/lib/journey/q
 import type {JourneyBootstrap} from "@/lib/journey/journey-service";
 import {isJourneyEstimate,type PublicJourneyEstimate} from "@/lib/pricing/journey-estimate-types";
 import type {PublicPackageQuote} from "@/lib/pricing/package-types";
+import {unconfirmedExperienceIds} from "@/lib/journey/experience-participation";
 import type {JourneyState} from "./journey-store";
 
 const schema=z.object({
@@ -91,6 +92,10 @@ export function QuotationModal({open,onClose,onSubmitted,state,quote,data}:{
     setSubmitError("");
     if(state.travellerCounts.adults<1){
       setSubmitError("Please return to Journey Details and add at least one adult traveller.");
+      return;
+    }
+    if(unconfirmedExperienceIds(data.experiences,state).length){
+      setSubmitError("Please return to Experiences and confirm participants and required options before requesting a proposal.");
       return;
     }
     const handoff:JourneyQuotationHandoff={version:1,createdAt:new Date().toISOString(),state,quote};

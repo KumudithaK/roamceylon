@@ -9,6 +9,9 @@ import {emptyJourneyEndpoint,normaliseJourneyEndpoint,type JourneyEndpoint} from
 import type {ParticipantCounts} from "@/lib/types";
 import {clearJourneyLaunchParameters,readJourneyState,writeJourneyState} from "@/lib/journey/journey-persistence";
 import {mergeJourneyRestoreState} from "@/lib/journey/journey-restore";
+import {applyEditionSuggestion,type EditionSuggestionMode} from "@/lib/journey/apply-edition-suggestion";
+import {applyExperienceParty} from "@/lib/journey/experience-participation";
+import type {EditionSuggestion} from "@/lib/journey/edition-recommendations";
 
 export type JourneyState={
   currentStep:number;
@@ -35,6 +38,8 @@ export type JourneyState={
   accessibilityRequirements:string;
 };
 type Action=
+  |{type:"applyExperienceParty";counts:ParticipantCounts}
+  |{type:"applyEditionSuggestion";suggestion:EditionSuggestion;mode:EditionSuggestionMode;replaceConfirmed:boolean}
   |{type:"toggle";field:"selectedThemeIds"|"selectedDestinationIds"|"selectedExperienceIds";id:string}
   |{type:"stay";destinationId:string;stayId:string;pricingPlanId?:string}
   |{type:"vehicle"|"guide";id:string|null;pricingPlanId?:string}
@@ -113,7 +118,9 @@ const validateDependencies=(data:JourneyBootstrap,state:JourneyState):JourneySta
 };
 
 function reducer(data:JourneyBootstrap,state:JourneyState,action:Action):JourneyState{
+  if(action.type==="applyExperienceParty")return applyExperienceParty(state,action.counts)??state;
   if(action.type==="hydrate")return validateDependencies(data,action.state);
+  if(action.type==="applyEditionSuggestion")return applyEditionSuggestion(data,state,action.suggestion,{mode:action.mode,replaceConfirmed:action.replaceConfirmed})??state;
   if(action.type==="toggle"){
     const values=state[action.field];
     const next=values.includes(action.id)?values.filter(id=>id!==action.id):[...values,action.id];

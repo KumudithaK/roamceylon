@@ -4,7 +4,7 @@ import {useTranslation} from "@/components/i18n/locale-provider";
 
 import Image from "next/image";
 import {AnimatePresence,motion} from "motion/react";
-import {BedDouble,Check,ChevronRight,Download,MapPin,MoonStar,NotebookPen,Plane,Sparkles,UsersRound} from "lucide-react";
+import {BedDouble,Check,ChevronLeft,ChevronRight,Download,MapPin,MoonStar,NotebookPen,Plane,Sparkles,UsersRound} from "lucide-react";
 import {useEffect,useMemo,useRef,useState} from "react";
 import type {MouseEvent} from "react";
 import {Button} from "@/components/ui/button";
@@ -29,6 +29,11 @@ import {useDialogFocusReturn} from "@/lib/ui/use-dialog-focus-return";
 import {emptyJourneyState,JourneyProvider,pricingPlanKey,useJourney,type JourneyInitialSelection,type JourneyState} from "./journey-store";
 import {JourneyInsightsPanel} from "./journey-insights-panel";
 import {QuotationModal} from "./quotation-modal";
+import {ExperienceParticipation} from "./experience-participation";
+import {unconfirmedExperienceIds} from "@/lib/journey/experience-participation";
+import {EditionSuggestionPreview} from "./edition-suggestion-preview";
+import {hasJourneyWishlist,type EditionSuggestionMode} from "@/lib/journey/apply-edition-suggestion";
+import {validateEditionSuggestion,type EditionSuggestion} from "@/lib/journey/edition-recommendations";
 
 const steps=["Edition","Destination","Experience","Journey Preferences","Journey Details","Journey Insights","Review"] as const;
 const chapters:JourneyChapterDefinition[]=[
@@ -161,7 +166,7 @@ function ReviewStep({data,onAction}:{data:JourneyBootstrap;onAction:(step:number
 
 function ReviewItem({label,value,dark=false}:{label:string;value:string;dark?:boolean}){return <div><p className={cn("text-[.65rem] font-bold uppercase tracking-widest",dark?"text-gold-light":"text-gold")}>{label}</p><p className={cn("mt-2 text-sm leading-6",dark?"text-ivory/75":"text-slate/70")}>{value}</p></div>}
 
-function Builder({data}:{data:JourneyBootstrap}){
+function Builder({data,previewOnly=false}:{data:JourneyBootstrap;previewOnly?:boolean}){
   const {t}=useTranslation();
   const {state,dispatch}=useJourney();
   const step=state.currentStep;
@@ -169,11 +174,27 @@ function Builder({data}:{data:JourneyBootstrap}){
   const [quotationOpen,setQuotationOpen]=useState(false);
   const rememberQuotationOpener=useDialogFocusReturn(quotationOpen);
   const [detailsAttempted,setDetailsAttempted]=useState(false);
+  const [experienceAttempted,setExperienceAttempted]=useState(false);
+  const participationRef=useRef<HTMLDivElement>(null);
+  const [previewNotice,setPreviewNotice]=useState(false);
+  const [manualEditionKey,setManualEditionKey]=useState<string|null>(null);
+  const [suggestionEditionKey,setSuggestionEditionKey]=useState<string|null>(null);
+  const editionKey=[...state.selectedThemeIds].sort().join("|");
+  const hasWishlist=hasJourneyWishlist(state);
+  const showSuggestion=step===1&&state.selectedThemeIds.length>0&&(suggestionEditionKey===editionKey||(!hasWishlist&&manualEditionKey!==editionKey));
+  const unconfirmedExperiences=unconfirmedExperienceIds(data.experiences,state);
+  const chooseOwnRoute=()=>{setManualEditionKey(editionKey);setSuggestionEditionKey(null)};
+  const applySuggestion=(suggestion:EditionSuggestion,mode:EditionSuggestionMode)=>{
+    if(!validateEditionSuggestion(data,state.selectedThemeIds,suggestion))return;
+    chooseOwnRoute();
+    setExperienceAttempted(false);
+    dispatch({type:"applyEditionSuggestion",suggestion,mode,replaceConfirmed:true});
+  };
   const detailsIssue=journeyDetailsIssue(state);
-  const continueJourney=()=>{if(step===4&&detailsIssue){setDetailsAttempted(true);return}setDetailsAttempted(false);setStep(step+1)};
-  const openQuotation=(event:MouseEvent<HTMLButtonElement>)=>{if(detailsIssue){setDetailsAttempted(true);setStep(4);return}rememberQuotationOpener(event.currentTarget);setQuotationOpen(true)};
+  const continueJourney=()=>{if(step===2&&unconfirmedExperiences.length){setExperienceAttempted(true);participationRef.current?.focus({preventScroll:true});participationRef.current?.scrollIntoView({behavior:"auto",block:"start"});return}if(step===4&&detailsIssue){setDetailsAttempted(true);return}setExperienceAttempted(false);setDetailsAttempted(false);setStep(step+1)};
+  const openQuotation=(event:MouseEvent<HTMLButtonElement>)=>{if(unconfirmedExperiences.length){setExperienceAttempted(true);setStep(2);return}if(previewOnly){setPreviewNotice(true);return}if(detailsIssue){setDetailsAttempted(true);setStep(4);return}rememberQuotationOpener(event.currentTarget);setQuotationOpen(true)};
   const destinations=useMemo(()=>availableDestinations(data.destinations,state.selectedThemeIds),[data.destinations,state.selectedThemeIds]);
-  const experiences=useMemo(()=>availableExperiences(data.experiences,state.selectedDestinationIds,state.selectedThemeIds),[data.experiences,state.selectedDestinationIds,state.selectedThemeIds]);
+  const experiences=useMemo(()=>availableExperiences(data.experiences,state.selectedDestinationIds,state.selectedThemeIds).sort((a,b)=>Number(state.selectedExperienceIds.includes(b.id))-Number(state.selectedExperienceIds.includes(a.id))),[data.experiences,state.selectedDestinationIds,state.selectedThemeIds,state.selectedExperienceIds]);
   const current=step===0?data.themes.map(theme=>({...theme,name:editionDisplayName(theme)})):destinations;
   const selected=step===0?state.selectedThemeIds:state.selectedDestinationIds;
   const field=step===0?"selectedThemeIds":"selectedDestinationIds";
@@ -185,10 +206,14 @@ function Builder({data}:{data:JourneyBootstrap}){
     <main className="journey-builder shell grid gap-10 py-10 md:py-16 xl:grid-cols-[minmax(0,1fr)_minmax(20rem,23rem)] xl:gap-10 2xl:grid-cols-[minmax(0,1fr)_24rem] 2xl:gap-12">
     <AnimatePresence mode="wait"><motion.div key={step} className="min-w-0" initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} exit={{opacity:0,y:-12}} transition={{duration:.28}}>
       <JourneyChapter phase={chapters[step].phase} title={stepTitles[step]} intro={stepIntros[step]}>
-        {step<2?<><div className={cn("mt-10 grid gap-5 md:grid-cols-2",step===0&&"xl:grid-cols-12")}>{current.map((item,index)=><ChoiceCard key={item.id} item={item} index={index} kind={step===0?"edition":"destination"} selected={selected.includes(item.id)} onClick={()=>dispatch({type:"toggle",field,id:item.id})}/>)}</div>{step===1&&<div className="mt-10 border-t border-forest/15 pt-10"><p className="eyebrow mb-5">{t("Read the island")}</p><SriLankaMap destinations={destinations} selectedIds={state.selectedDestinationIds} onSelect={id=>dispatch({type:"toggle",field:"selectedDestinationIds",id})}/></div>}</>:null}
+        {step===1&&showSuggestion?<EditionSuggestionPreview data={data} selectedThemeIds={state.selectedThemeIds} hasWishlist={hasWishlist} onApply={applySuggestion} onBuildOwn={chooseOwnRoute}/>:null}
+        {step===1&&!showSuggestion&&state.selectedThemeIds.length>0?<div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-forest/15 pb-6"><p className="text-sm text-stone">{t("Keep the places you love. Add or remove stops to shape your route.")}</p><Button variant="outline" onClick={()=>setSuggestionEditionKey(editionKey)}>{t("See a suggested itinerary")}</Button></div>:null}
+        {step<2&&!showSuggestion?<><div className={cn("mt-10 grid gap-5 md:grid-cols-2",step===0&&"xl:grid-cols-12")}>{current.map((item,index)=><ChoiceCard key={item.id} item={item} index={index} kind={step===0?"edition":"destination"} selected={selected.includes(item.id)} onClick={()=>dispatch({type:"toggle",field,id:item.id})}/>)}</div>{step===1&&<div className="mt-10 border-t border-forest/15 pt-10"><p className="eyebrow mb-5">{t("Read the island")}</p><SriLankaMap destinations={destinations} selectedIds={state.selectedDestinationIds} onSelect={id=>dispatch({type:"toggle",field:"selectedDestinationIds",id})}/></div>}</>:null}
+        {step===2&&state.selectedExperienceIds.length>0?<div ref={participationRef} tabIndex={-1} className="scroll-mt-32"><ExperienceParticipation experiences={data.experiences} selectedIds={state.selectedExperienceIds} travellers={state.travellerCounts} participants={state.experienceParticipants} selectedPlanIds={state.selectedPricingPlanIds} attempted={experienceAttempted} onApplyParty={counts=>{dispatch({type:"applyExperienceParty",counts});setExperienceAttempted(false)}} onSave={(experienceId,counts,pricingPlanId)=>dispatch({type:"experienceParticipants",experienceId,counts,pricingPlanId})}/></div>:null}
         {step===2?<ExperienceDiscovery compact experiences={experiences} globalTravellers={state.travellerCounts} selectedIds={state.selectedExperienceIds} participantsByExperience={state.experienceParticipants} selectedPricingPlanIds={state.selectedPricingPlanIds} onInclude={(experience,participants,travellers,pricingPlanId)=>{dispatch({type:"travellers",counts:travellers});dispatch({type:"includeExperience",experienceId:experience.id,counts:participants,pricingPlanId})}} onRemove={experience=>dispatch({type:"removeExperience",experienceId:experience.id})} onParticipantsChange={(experience,participants,pricingPlanId)=>dispatch({type:"experienceParticipants",experienceId:experience.id,counts:participants,pricingPlanId})}/>:null}
         {step===3?<JourneyPreferencesStep data={data}/>:null}{step===4?<JourneyDetailsStep data={data} validationMessage={detailsAttempted?detailsIssue:""}/>:null}{step===5?<JourneyInsightsStep data={data} onAction={setStep}/>:null}{step===6?<ReviewStep data={data} onAction={setStep}/>:null}
-        <JourneyNavigation step={step} total={steps.length} onBack={()=>setStep(step-1)} onContinue={continueJourney} onSubmit={openQuotation} submitDisabled={!state.selectedDestinationIds.length}/>
+        {previewNotice?<p role="status" className="mt-8 border border-gold/30 bg-sand p-5 text-sm text-forest">{t("This preview keeps your journey on this device. No enquiry has been sent.")}</p>:null}
+        {showSuggestion?<div className="mt-8 border-t border-forest/15 pt-5"><Button variant="ghost" onClick={()=>setStep(step-1)}><ChevronLeft/>{t("Back")}</Button></div>:<JourneyNavigation step={step} total={steps.length} onBack={()=>setStep(step-1)} onContinue={continueJourney} onSubmit={openQuotation} submitDisabled={!state.selectedDestinationIds.length}/>}
       </JourneyChapter>
     </motion.div></AnimatePresence>
     <Summary data={data} estimateState={journeyEstimate} onQuotation={openQuotation}/>
@@ -229,4 +254,4 @@ function Summary({data,estimateState,onQuotation}:{data:JourneyBootstrap;estimat
     </div></aside>;
 }
 
-export function JourneyBuilder({data,initialSelection}:{data:JourneyBootstrap;initialSelection?:JourneyInitialSelection}){return <JourneyProvider data={data} initialSelection={initialSelection}><Builder data={data}/></JourneyProvider>}
+export function JourneyBuilder({data,initialSelection,previewOnly=false}:{data:JourneyBootstrap;initialSelection?:JourneyInitialSelection;previewOnly?:boolean}){return <JourneyProvider data={data} initialSelection={initialSelection}><Builder data={data} previewOnly={previewOnly}/></JourneyProvider>}

@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";
+export async function POST(){return NextResponse.json({status:"tailored",currency:"USD",basis:"per_person",perPersonMin:null,perPersonMax:null,totalMin:null,totalMax:null,durationDays:0,estimatedAt:new Date().toISOString(),factors:[],message:"Pricing is not included in this local route preview.",context:{version:1,pricedComponents:[],unavailableInputs:["offline_preview"]}})}

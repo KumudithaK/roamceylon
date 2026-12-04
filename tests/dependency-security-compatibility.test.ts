@@ -18,10 +18,10 @@ const atLeast=(value:string,minimum:string)=>{
 };
 
 test("framework security versions are pinned consistently without overrides or a major migration",()=>{
-  assert.equal(manifest.dependencies.next,"16.4.1");
-  assert.equal(manifest.devDependencies["eslint-config-next"],"16.4.1");
-  assert.equal(lock.packages["node_modules/next"].version,"16.4.1");
-  assert.equal(lock.packages["node_modules/eslint-config-next"].version,"16.4.1");
+  assert.equal(manifest.dependencies.next,"16.4.5");
+  assert.equal(manifest.devDependencies["eslint-config-next"],"16.4.5");
+  assert.equal(lock.packages["node_modules/next"].version,"16.4.5");
+  assert.equal(lock.packages["node_modules/eslint-config-next"].version,"16.4.5");
   assert.equal(lock.packages["node_modules/next"].optionalDependencies?.sharp,"^0.35.5");
   assert.equal(Object.hasOwn(manifest,"overrides"),false);
   assert.equal(manifest.dependencies.react,"^19.2.4");

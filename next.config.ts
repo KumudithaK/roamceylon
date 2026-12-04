@@ -33,6 +33,7 @@ const securityHeaders=[
 
 const nextConfig:NextConfig={
   images:{
+    qualities:[75,88],
     remotePatterns:[
       {protocol:"https",hostname:"images.pexels.com"},
       {protocol:"https",hostname:"images.unsplash.com"},

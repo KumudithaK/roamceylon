@@ -27,7 +27,7 @@ test("Batch 3 presents an editorial chapter journey instead of technical wizard 
     assert.match(primitives,new RegExp(`function ${primitive}`));
   }
   for(const phase of ["Inspire","Choose","Shape","Refine","Share"])assert.match(builder,new RegExp(phase));
-  assert.match(primitives,/aria-label="Journey design progress"/);
+  assert.match(primitives,/aria-label=\{t\("Journey design progress"\)\}/);
   assert.match(primitives,/aria-current=\{active\?"step":undefined\}/);
   assert.match(primitives,/aria-live="polite"/);
   assert.match(primitives,/sticky bottom-0/);
@@ -60,7 +60,7 @@ test("responsive and reduced-motion foundations remain explicit",()=>{
 
 test("destination preferences use landscape editorial media and defer the side summary until wide screens",()=>{
   const builder=source("features/journey/journey-builder.tsx");
-  assert.match(builder,/Destination \{String\(index\+1\)\.padStart\(2,"0"\)\}/);
+  assert.match(builder,/\{t\("Destination"\)\} \{String\(index\+1\)\.padStart\(2,"0"\)\}/);
   assert.match(builder,/aspect-\[16\/9\]/);
   assert.match(builder,/md:aspect-\[16\/7\]/);
   assert.match(builder,/quality=\{88\}/);
