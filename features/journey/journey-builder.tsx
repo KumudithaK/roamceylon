@@ -170,7 +170,6 @@ function Builder({data,previewOnly=false}:{data:JourneyBootstrap;previewOnly?:bo
   const {t}=useTranslation();
   const {state,dispatch}=useJourney();
   const step=state.currentStep;
-  const setStep=(value:number)=>dispatch({type:"step",value});
   const [quotationOpen,setQuotationOpen]=useState(false);
   const rememberQuotationOpener=useDialogFocusReturn(quotationOpen);
   const [detailsAttempted,setDetailsAttempted]=useState(false);
@@ -180,6 +179,10 @@ function Builder({data,previewOnly=false}:{data:JourneyBootstrap;previewOnly?:bo
   const [manualEditionKey,setManualEditionKey]=useState<string|null>(null);
   const [suggestionEditionKey,setSuggestionEditionKey]=useState<string|null>(null);
   const editionKey=[...state.selectedThemeIds].sort().join("|");
+  const setStep=(value:number)=>{
+    if(step===0&&value===1)setSuggestionEditionKey(editionKey);
+    dispatch({type:"step",value});
+  };
   const hasWishlist=hasJourneyWishlist(state);
   const showSuggestion=step===1&&state.selectedThemeIds.length>0&&(suggestionEditionKey===editionKey||(!hasWishlist&&manualEditionKey!==editionKey));
   const unconfirmedExperiences=unconfirmedExperienceIds(data.experiences,state);

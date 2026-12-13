@@ -4,7 +4,7 @@ Updated 13 December 2026. Latest entry-flow simplification is prepared locally; 
 
 ## Customer behaviour
 
-Select one or more Editions, then continue to Places. A complete match shows one coherent, ordered route with 3–5 destinations, one core experience per stop and suggested nights. All selected Editions must be represented by the experiences collectively. Unknown, held, inactive, incomplete or stale catalogue records cannot produce an actionable partial match. Unsupported combinations offer the existing custom builder.
+Select one or more Editions, then continue to see the suggested itinerary first, including when a saved wishlist exists. Returning from Editions always reopens this choice; it does not automatically apply or clear the existing route. A complete match shows one coherent, ordered route with 3–5 destinations, one core experience per stop and suggested nights. All selected Editions must be represented by the experiences collectively. Unknown, held, inactive, incomplete or stale catalogue records cannot produce an actionable partial match. Unsupported combinations offer the existing custom builder.
 
 - **Use this itinerary** applies the proposed stops, experiences and nights, then skips Places and Moments to open Journey Preferences. All choices remain editable through the earlier chapter links. Details provides one travel-party form; enter the real party once and apply it to all selected experiences. Required experience options and individual participant exceptions remain available there.
 - **Customise this journey** applies the same proposal and opens the existing destination editor. Add or remove places and experiences normally; dependent selections and route legs remain consistent.
@@ -78,3 +78,10 @@ Prepared on the separate `codex/journey-entry-flow-20261213` branch from the ret
 Local verification: 53 focused recommendation, transition, participant, persistence, localisation and builder regressions pass. TypeScript, scoped ESLint and a full Next build without Supabase credentials pass. Browser checks used the credentials-free retained-source preview: Use reaches Preferences directly with both an empty and existing wishlist; Customise opens all three selected stops; both gold Build buttons reset immediately; Editions and the actual party are retained; refresh does not restore cleared stops; Details has one adult/child/infant form and blocks continuation until groups are confirmed. No console errors were recorded. Date and general-preference preservation are covered by state-transition tests. The separate launch/UAT HOLD remains unchanged.
 
 Pending: obtain bounded staging publication/verification approval, verify the hosted three entry paths without submitting an enquiry, then owner acceptance. No staging/Production access, deployment, live enquiry, UAT, financial change or baseline modification was performed for this update.
+
+
+## Suggestion-first entry — 13 December 2026
+
+Continue from Editions explicitly opens the suggestion chooser, even after Customise/Build previously opened the manual editor or when the same Editions have a saved wishlist. It leaves destination, experience and traveller state untouched until an explicit action is chosen. Back-navigation from later chapters still opens normal editing after the customer has chosen their path. Existing unsupported-Edition fallback remains available.
+
+Verified locally with a three-stop saved wishlist: return to Editions → Continue shows the suggestion first and retains all three stops/experiences in the summary; Customise opens the editor; returning to Editions, refreshing and continuing again shows the suggestion without a replacement dialog. No browser console errors. All 53 focused regressions, TypeScript and scoped ESLint passed. This follow-up remains local on the existing separate entry-flow branch; staging publication/verification and owner acceptance remain pending.
