@@ -16,3 +16,6 @@ Focused tests:
 ```sh
 node --test tests/edition-recommendations.test.ts tests/apply-edition-suggestion.test.ts tests/experience-participation.test.ts
 ```
+
+
+Reverse navigation check (14 December follow-up): Use → Preferences → Continue → Details → Back → Preferences → Back must reach the suggested itinerary, skipping Moments and Places. Refresh on Preferences and test Back again; refresh on the returned itinerary must keep that view. Choose Customise or Build my own and confirm their Preferences → Back → Moments → Back → Places sequence still works. No enquiry submission is needed.

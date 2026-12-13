@@ -21,6 +21,7 @@ export function readJourneyState():JourneyState|null{
     const legs=completeJourneyLegs(parsed.selectedDestinationIds,Boolean(pickup.type),Boolean(dropoff.type));
     return {
       currentStep:Math.min(6,Math.max(0,Number(parsed.currentStep)||0)),
+      journeyPath:parsed.journeyPath==="suggested"?"suggested":"custom",
       selectedThemeIds:parsed.selectedThemeIds,
       selectedDestinationIds:parsed.selectedDestinationIds,
       selectedExperienceIds:parsed.selectedExperienceIds,

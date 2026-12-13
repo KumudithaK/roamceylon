@@ -42,6 +42,7 @@ export function applyEditionSuggestion(
   return {
     ...state,
     currentStep:options.mode==="use"?3:1,
+    journeyPath:options.mode==="use"?"suggested":"custom",
     selectedDestinationIds,
     selectedExperienceIds,
     destinationPreferences,

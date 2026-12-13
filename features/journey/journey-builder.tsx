@@ -184,7 +184,8 @@ function Builder({data,previewOnly=false}:{data:JourneyBootstrap;previewOnly?:bo
     dispatch({type:"step",value});
   };
   const hasWishlist=hasJourneyWishlist(state);
-  const showSuggestion=step===1&&state.selectedThemeIds.length>0&&(suggestionEditionKey===editionKey||(!hasWishlist&&manualEditionKey!==editionKey));
+  const showSuggestion=step===1&&state.selectedThemeIds.length>0&&(state.journeyPath==="suggested"||suggestionEditionKey===editionKey||(!hasWishlist&&manualEditionKey!==editionKey));
+  const goBack=()=>setStep(step===3&&state.journeyPath==="suggested"?1:step-1);
   const unconfirmedExperiences=unconfirmedExperienceIds(data.experiences,state);
   const chooseOwnRoute=()=>{setManualEditionKey(editionKey);setSuggestionEditionKey(null)};
   const startOwnJourney=()=>{
@@ -223,7 +224,7 @@ function Builder({data,previewOnly=false}:{data:JourneyBootstrap;previewOnly?:bo
         {step===2?<ExperienceDiscovery compact experiences={experiences} globalTravellers={state.travellerCounts} selectedIds={state.selectedExperienceIds} participantsByExperience={state.experienceParticipants} selectedPricingPlanIds={state.selectedPricingPlanIds} onInclude={(experience,participants,travellers,pricingPlanId)=>{dispatch({type:"travellers",counts:travellers});dispatch({type:"includeExperience",experienceId:experience.id,counts:participants,pricingPlanId})}} onRemove={experience=>dispatch({type:"removeExperience",experienceId:experience.id})} onParticipantsChange={(experience,participants,pricingPlanId)=>dispatch({type:"experienceParticipants",experienceId:experience.id,counts:participants,pricingPlanId})}/>:null}
         {step===3?<JourneyPreferencesStep data={data}/>:null}{step===4?<JourneyDetailsStep data={data} validationMessage={detailsAttempted?detailsIssue:""} showTravellerInputs={!state.selectedExperienceIds.length}/>:null}{step===5?<JourneyInsightsStep data={data} onAction={setStep}/>:null}{step===6?<ReviewStep data={data} onAction={setStep}/>:null}
         {previewNotice?<p role="status" className="mt-8 border border-gold/30 bg-sand p-5 text-sm text-forest">{t("This preview keeps your journey on this device. No enquiry has been sent.")}</p>:null}
-        {showSuggestion?<div className="mt-8 border-t border-forest/15 pt-5"><Button variant="ghost" onClick={()=>setStep(step-1)}><ChevronLeft/>{t("Back")}</Button></div>:<JourneyNavigation step={step} total={steps.length} onBack={()=>setStep(step-1)} onContinue={continueJourney} onSubmit={openQuotation} submitDisabled={!state.selectedDestinationIds.length}/>}
+        {showSuggestion?<div className="mt-8 border-t border-forest/15 pt-5"><Button variant="ghost" onClick={goBack}><ChevronLeft/>{t("Back")}</Button></div>:<JourneyNavigation step={step} total={steps.length} onBack={goBack} onContinue={continueJourney} onSubmit={openQuotation} submitDisabled={!state.selectedDestinationIds.length}/>}
       </JourneyChapter>
     </motion.div></AnimatePresence>
     <Summary data={data} estimateState={journeyEstimate} onQuotation={openQuotation}/>

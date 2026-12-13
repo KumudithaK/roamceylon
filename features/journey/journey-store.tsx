@@ -16,6 +16,7 @@ import type {EditionSuggestion} from "@/lib/journey/edition-recommendations";
 
 export type JourneyState={
   currentStep:number;
+  journeyPath?:"suggested"|"custom";
   selectedThemeIds:string[];
   selectedDestinationIds:string[];
   selectedExperienceIds:string[];

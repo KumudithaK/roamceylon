@@ -7,6 +7,7 @@ export function startCustomJourney(state:JourneyState,resetConfirmed=false):Jour
   return {
     ...state,
     currentStep:1,
+    journeyPath:"custom",
     selectedDestinationIds:[],
     selectedExperienceIds:[],
     destinationPreferences:{},

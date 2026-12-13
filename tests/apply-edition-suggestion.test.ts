@@ -20,6 +20,7 @@ test("using a suggestion applies its ordered route atomically without fabricatin
   const before=state(),snapshot=structuredClone(before);
   const after=applyEditionSuggestion(data,before,suggestion,{mode:"use"})!;
   assert(after);assert.equal(after.currentStep,3);
+  assert.equal(after.journeyPath,"suggested");
   assert.deepEqual(after.selectedDestinationIds,["galle","mirissa","tangalle"]);
   assert.deepEqual(after.selectedExperienceIds,suggestion.stops.map(stop=>stop.experienceId));
   assert.deepEqual(after.experienceParticipants,{});assert.deepEqual(after.travellerCounts,before.travellerCounts);
@@ -29,7 +30,10 @@ test("using a suggestion applies its ordered route atomically without fabricatin
 });
 
 test("customising opens destination editing while using skips to preferences",()=>{
-  assert.equal(applyEditionSuggestion(data,state(),suggestion,{mode:"customise"})!.currentStep,1);
+  const using=applyEditionSuggestion(data,state(),suggestion,{mode:"use"})!;
+  const customising=applyEditionSuggestion(data,using,suggestion,{mode:"customise",replaceConfirmed:true})!;
+  assert.equal(customising.currentStep,1);
+  assert.equal(customising.journeyPath,"custom","customising must exit the suggested shortcut");
   assert.equal(applyEditionSuggestion(data,state(),suggestion,{mode:"use"})!.currentStep,3);
 });
 
@@ -100,6 +104,7 @@ test("a confirmed custom start clears route dependencies and preserves shared tr
   before.travelPreferencesByLeg={"galle:mirissa":{fromDestinationId:"galle",toDestinationId:"mirissa",travelPreference:"scenic_train"}};
   const snapshot=structuredClone(before),after=startCustomJourney(before,true)!;
   assert.equal(after.currentStep,1);
+  assert.equal(after.journeyPath,"custom","starting a blank route must exit the suggested shortcut");
   for(const field of ["selectedDestinationIds","selectedExperienceIds"] as const)assert.deepEqual(after[field],[]);
   for(const field of ["destinationPreferences","experienceParticipants","selectedPricingPlanIds","selectedStayIdsByDestination","travelPreferencesByLeg"] as const)assert.deepEqual(after[field],{});
   assert.equal(after.selectedVehicleId,null);assert.equal(after.selectedGuideId,null);

@@ -61,6 +61,17 @@ test("normal refresh without launch parameters restores the complete persisted s
   assert.deepEqual(mergeJourneyRestoreState(saved,starting,undefined,true),saved);
 });
 
+test("refresh and visibility restoration preserve the chosen suggested or custom path",()=>{
+  for(const journeyPath of ["suggested","custom"] as const){
+    const saved={...state(3),journeyPath};
+    for(const firstRestore of [true,false]){
+      const restored=mergeJourneyRestoreState(saved,state(0),undefined,firstRestore);
+      assert.equal(restored.journeyPath,journeyPath);
+      assert.deepEqual(restored,saved,"restoring navigation must preserve selections and trip details");
+    }
+  }
+});
+
 test("a first deep link still merges its intended selections before later restores use persisted progress",()=>{
   const saved=state(4),starting={...state(1),selectedThemeIds:["wildlife"],selectedDestinationIds:["yala"],selectedExperienceIds:[]};
   const first=mergeJourneyRestoreState(saved,starting,{themeId:"wildlife",destinationIds:["yala"],step:1},true);
