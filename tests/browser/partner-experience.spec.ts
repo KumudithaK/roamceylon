@@ -98,6 +98,7 @@ test("guide catalogue selectors support search, tags, exclusivity, removal and k
   await expect(page.getByRole("button",{name:"Remove Island Wide"})).toHaveCount(0);
   await expect(page.getByRole("button",{name:"Remove Sigiriya"})).toBeVisible();
   await page.getByRole("button",{name:"Remove Sigiriya"}).click();
+  await page.locator("summary").filter({hasText:"Additional service details"}).click();
   const experienceSearch=page.getByRole("combobox",{name:"Search Experiences supported"});
   await experienceSearch.fill("Any Experience");
   await experienceSearch.press("Enter");

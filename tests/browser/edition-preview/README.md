@@ -19,3 +19,10 @@ node --test tests/edition-recommendations.test.ts tests/apply-edition-suggestion
 
 
 Reverse navigation check (14 December follow-up): Use → Preferences → Continue → Details → Back → Preferences → Back must reach the suggested itinerary, skipping Moments and Places. Refresh on Preferences and test Back again; refresh on the returned itinerary must keep that view. Choose Customise or Build my own and confirm their Preferences → Back → Moments → Back → Places sequence still works. No enquiry submission is needed.
+
+
+## Partner recruitment preview
+
+The same credentials-free server now exposes http://localhost:4183/partners through a visible **Partner with us** header link. The real landing component and real application UI are shared with the main site. Stays, Transport and Local Expertise open canonical `/partners/apply?type=accommodation|vehicle|guide` routes, with retained fixture options. The local application sets `previewOnly`; final submission stops before creating a request, and its local API also returns 403. No real application, upload or admin flow can be created from this fixture.
+
+Check each pathway, required-field feedback, essentials/optional service details, draft type switching, review summary and desktop/mobile layouts. Landing copy supports English/German/French; the existing application labels remain English. Local notes and test inputs stay in the browser session. This is not a staging seed, production gate or deployment target.

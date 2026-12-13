@@ -4,23 +4,23 @@ import test from "node:test";
 
 const source=(path:string)=>readFileSync(path,"utf8");
 const page=source("app/partners/page.tsx");
+const recruitment=source("features/partners/partner-recruitment-page.tsx");
 const form=source("features/partners/partner-application-form.tsx");
 const received=source("app/partners/application-received/page.tsx");
 const api=source("app/api/partner-applications/route.ts");
 
-test("partner page is editorial, truthful and connected to the public journey",()=>{
-  assert.match(page,/Sri Lanka is experienced through people who know it well/);
-  assert.match(page,/It is not a promise of work, publication, rates, availability or a commercial relationship/);
-  assert.match(page,/listContent\("themes"\)/);
-  assert.match(page,/listContent\("destinations"\)/);
-  assert.match(page,/listContent\("experiences"\)/);
-  assert.match(page,/editionDisplayName/);
-  assert.match(page,/\/journey-builder\?step=0/);
-  assert.match(page,/\/partners\/apply/);
-  for(const unsupported of ["leading DMC","best DMC","award-winning","trusted by hundreds","guaranteed availability","qualified journey enquiries","long-term partnership"]){
-    assert.doesNotMatch(page,new RegExp(unsupported,"i"));
+test("partner recruitment presents three truthful pathways without unfinished catalogue dependencies",()=>{
+  assert.match(page,/PartnerRecruitmentPage/);
+  assert.match(recruitment,/Great journeys/);
+  assert.match(recruitment,/Exceptional partners/);
+  assert.match(recruitment,/Applying does not guarantee bookings or create a public listing/);
+  for(const type of ["accommodation","vehicle","guide"])assert.match(recruitment,new RegExp(`type:"${type}"`));
+  assert.match(recruitment,/\/partners\/apply/);
+  assert.doesNotMatch(page,/listContent/);
+  assert.doesNotMatch(recruitment,/listContent|\/api\/|\/journey-builder/);
+  for(const unsupported of ["leading DMC","best DMC","award-winning","trusted by hundreds","guaranteed availability","qualified journey enquiries"]){
+    assert.doesNotMatch(recruitment,new RegExp(unsupported,"i"));
   }
-  assert.doesNotMatch(page,/\bThemes?\b/);
 });
 
 test("partner form preserves its contract while improving accessible validation",()=>{
@@ -36,7 +36,7 @@ test("partner form preserves its contract while improving accessible validation"
 });
 
 test("success view uses the authoritative server reference without overstating the outcome",()=>{
-  assert.match(received,/query\.reference\|\|"Pending"/);
+  assert.match(received,/query\.reference\|\|<Text>\{"Pending"\}<\/Text>/);
   assert.match(received,/does not create a listing, account, partnership or commercial agreement/);
   assert.doesNotMatch(received,/crypto\.randomUUID|Date\.now|booking confirmed|accepted partner/i);
 });
