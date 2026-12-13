@@ -1,4 +1,6 @@
-# Partner recruitment redesign — local review
+# Partner recruitment redesign — first local draft
+
+The owner requested a quieter revision. See [the current minimal refinement](partner-minimal-refinement-20261214.md); the original design below is retained as history.
 
 Prepared 14 December 2026 on `codex/partner-recruitment-redesign-20261214`, from the published Back-navigation source `c995a56dae891c403341e120217eb4f4d6d2a7b9`. The owner authorised local implementation in the voice conversation and reserved staging publication for later approval. No branch push, staging access or deployment is included in this work.
 

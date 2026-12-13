@@ -11,8 +11,8 @@ const api=source("app/api/partner-applications/route.ts");
 
 test("partner recruitment presents three truthful pathways without unfinished catalogue dependencies",()=>{
   assert.match(page,/PartnerRecruitmentPage/);
-  assert.match(recruitment,/Great journeys/);
-  assert.match(recruitment,/Exceptional partners/);
+  assert.match(recruitment,/Partner with ELAVA8/);
+  assert.match(recruitment,/Choose your area/);
   assert.match(recruitment,/Applying does not guarantee bookings or create a public listing/);
   for(const type of ["accommodation","vehicle","guide"])assert.match(recruitment,new RegExp(`type:"${type}"`));
   assert.match(recruitment,/\/partners\/apply/);

@@ -188,5 +188,61 @@ export const partnerRecruitmentMessages:Translations={
   "Applications are reviewed individually. Applying does not guarantee bookings or create a public listing.": {
     "de": "Bewerbungen werden einzeln geprüft. Eine Bewerbung garantiert keine Buchungen und erstellt keinen öffentlichen Eintrag.",
     "fr": "Chaque candidature est étudiée individuellement. Une candidature ne garantit pas de réservations et ne crée pas de fiche publique."
+  },
+  "Partners": {
+    "de": "Partner",
+    "fr": "Partenaires"
+  },
+  "Partner with ELAVA8.": {
+    "de": "Partner von ELAVA8 werden.",
+    "fr": "Devenez partenaire d’ELAVA8."
+  },
+  "Thoughtful journeys start with the right people. Introduce your stay, your service or your local expertise.": {
+    "de": "Durchdachte Reisen beginnen mit den richtigen Menschen. Stellen Sie Ihre Unterkunft, Ihren Service oder Ihre lokale Expertise vor.",
+    "fr": "Des voyages pensés avec soin commencent avec les bonnes personnes. Présentez votre hébergement, votre service ou votre expertise locale."
+  },
+  "Choose your area.": {
+    "de": "Wählen Sie Ihren Bereich.",
+    "fr": "Choisissez votre domaine."
+  },
+  "A simple introduction to our team.": {
+    "de": "Eine einfache Vorstellung bei unserem Team.",
+    "fr": "Une simple présentation à notre équipe."
+  },
+  "Stays": {
+    "de": "Unterkünfte",
+    "fr": "Hébergements"
+  },
+  "Transport": {
+    "de": "Transport",
+    "fr": "Transport"
+  },
+  "Local expertise": {
+    "de": "Lokale Expertise",
+    "fr": "Expertise locale"
+  },
+  "Hotels, villas and welcoming places with a character of their own.": {
+    "de": "Hotels, Villen und einladende Orte mit eigenem Charakter.",
+    "fr": "Hôtels, villas et lieux accueillants avec leur propre caractère."
+  },
+  "Vehicle owners, chauffeurs and fleet operators who care about every mile.": {
+    "de": "Fahrzeugbesitzer, Chauffeure und Flottenbetreiber, denen jeder Kilometer am Herzen liegt.",
+    "fr": "Propriétaires de véhicules, chauffeurs et exploitants de flottes attentifs à chaque kilomètre."
+  },
+  "Guides and specialists who bring their knowledge of Sri Lanka to every journey.": {
+    "de": "Reiseleiter und Fachleute, die ihr Wissen über Sri Lanka in jede Reise einbringen.",
+    "fr": "Guides et spécialistes qui apportent leur connaissance du Sri Lanka à chaque voyage."
+  },
+  "What happens next": {
+    "de": "So geht es weiter",
+    "fr": "Et ensuite"
+  },
+  "Ready to introduce yourself?": {
+    "de": "Bereit, sich vorzustellen?",
+    "fr": "Prêt à vous présenter ?"
+  },
+  "Start with the essentials. The conversation can grow from there.": {
+    "de": "Beginnen Sie mit dem Wesentlichen. Das Gespräch kann sich daraus entwickeln.",
+    "fr": "Commencez par l’essentiel. La conversation pourra se poursuivre ensuite."
   }
 };

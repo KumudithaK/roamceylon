@@ -21,7 +21,7 @@ async function completeContext(page:Page,introduction="A carefully prepared synt
 
 test("partner application exposes labelled required fields and focuses validation feedback",async({page})=>{
   await page.goto("/partner");
-  await expect(page.getByRole("heading",{name:"Tell us what you bring to the journey."})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Partner application."})).toBeVisible();
   await expect(page.getByLabel("Full name")).toHaveAttribute("required","");
   await expect(page.getByLabel("Email")).toHaveAttribute("type","email");
   await page.getByRole("button",{name:"Continue"}).click();
