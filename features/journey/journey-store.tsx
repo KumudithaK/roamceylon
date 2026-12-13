@@ -11,6 +11,7 @@ import {clearJourneyLaunchParameters,readJourneyState,writeJourneyState} from "@
 import {mergeJourneyRestoreState} from "@/lib/journey/journey-restore";
 import {applyEditionSuggestion,type EditionSuggestionMode} from "@/lib/journey/apply-edition-suggestion";
 import {applyExperienceParty} from "@/lib/journey/experience-participation";
+import {startCustomJourney} from "@/lib/journey/start-custom-journey";
 import type {EditionSuggestion} from "@/lib/journey/edition-recommendations";
 
 export type JourneyState={
@@ -38,6 +39,7 @@ export type JourneyState={
   accessibilityRequirements:string;
 };
 type Action=
+  |{type:"startCustomJourney";resetConfirmed:boolean}
   |{type:"applyExperienceParty";counts:ParticipantCounts}
   |{type:"applyEditionSuggestion";suggestion:EditionSuggestion;mode:EditionSuggestionMode;replaceConfirmed:boolean}
   |{type:"toggle";field:"selectedThemeIds"|"selectedDestinationIds"|"selectedExperienceIds";id:string}
@@ -118,6 +120,7 @@ const validateDependencies=(data:JourneyBootstrap,state:JourneyState):JourneySta
 };
 
 function reducer(data:JourneyBootstrap,state:JourneyState,action:Action):JourneyState{
+  if(action.type==="startCustomJourney")return startCustomJourney(state,action.resetConfirmed)??state;
   if(action.type==="applyExperienceParty")return applyExperienceParty(state,action.counts)??state;
   if(action.type==="hydrate")return validateDependencies(data,action.state);
   if(action.type==="applyEditionSuggestion")return applyEditionSuggestion(data,state,action.suggestion,{mode:action.mode,replaceConfirmed:action.replaceConfirmed})??state;

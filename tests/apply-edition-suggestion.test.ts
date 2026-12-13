@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import type {JourneyState} from "../features/journey/journey-store.tsx";
 import {applyEditionSuggestion} from "../lib/journey/apply-edition-suggestion.ts";
+import {startCustomJourney} from "../lib/journey/start-custom-journey.ts";
 import {suggestEditionJourneys} from "../lib/journey/edition-recommendations.ts";
 import {createOfflineJourneyCatalogue} from "./fixtures/edition-journey-catalogue.ts";
 
@@ -18,7 +19,7 @@ function state():JourneyState{return {
 test("using a suggestion applies its ordered route atomically without fabricating travel details",()=>{
   const before=state(),snapshot=structuredClone(before);
   const after=applyEditionSuggestion(data,before,suggestion,{mode:"use"})!;
-  assert(after);assert.equal(after.currentStep,2);
+  assert(after);assert.equal(after.currentStep,3);
   assert.deepEqual(after.selectedDestinationIds,["galle","mirissa","tangalle"]);
   assert.deepEqual(after.selectedExperienceIds,suggestion.stops.map(stop=>stop.experienceId));
   assert.deepEqual(after.experienceParticipants,{});assert.deepEqual(after.travellerCounts,before.travellerCounts);
@@ -27,12 +28,12 @@ test("using a suggestion applies its ordered route atomically without fabricatin
   assert.deepEqual(before,snapshot);
 });
 
-test("customising opens destination editing while using opens experience confirmation",()=>{
+test("customising opens destination editing while using skips to preferences",()=>{
   assert.equal(applyEditionSuggestion(data,state(),suggestion,{mode:"customise"})!.currentStep,1);
-  assert.equal(applyEditionSuggestion(data,state(),suggestion,{mode:"use"})!.currentStep,2);
+  assert.equal(applyEditionSuggestion(data,state(),suggestion,{mode:"use"})!.currentStep,3);
 });
 
-test("existing places or experiences require explicit replacement confirmation",()=>{
+test("existing places or experiences require an explicit replacement action",()=>{
   for(const existing of [{selectedDestinationIds:["colombo"]},{selectedExperienceIds:[suggestion.stops[0].experienceId]}]){
     const before={...state(),...existing};
     assert.equal(applyEditionSuggestion(data,before,suggestion,{mode:"use"}),null);
@@ -72,4 +73,36 @@ test("stale catalogue, changed Editions and tampered suggestions cannot replace 
   assert.equal(applyEditionSuggestion(data,changed,suggestion,{mode:"use"}),null);
   const tampered=structuredClone(suggestion);tampered.stops[0].nights=99;
   assert.equal(applyEditionSuggestion(data,state(),tampered,{mode:"use"}),null);
+});
+
+test("starting a custom journey requires an explicit reset action when a wishlist exists",()=>{
+  assert(startCustomJourney(state()));
+  for(const existing of [{selectedDestinationIds:["galle"]},{selectedExperienceIds:[suggestion.stops[0].experienceId]}]){
+    const before={...state(),...existing},snapshot=structuredClone(before);
+    assert.equal(startCustomJourney(before),null);
+    assert.equal(startCustomJourney(before,false),null);
+    assert.deepEqual(before,snapshot);
+    assert(startCustomJourney(before,true));
+  }
+});
+
+test("a confirmed custom start clears route dependencies and preserves shared traveller choices",()=>{
+  const before=applyEditionSuggestion(data,state(),suggestion,{mode:"use"})!;
+  before.travelDates={start:"2027-02-10",end:"2027-02-20"};
+  before.travellerCounts={adults:2,children:1,infants:0};
+  before.pickup={type:"airport",airportCode:"CMB",location:"",date:"2027-02-10",time:"09:00",flightNumber:"DEMO1"};
+  before.journeyGuideLanguages=["English"];before.journeyGuideNotes="Birdwatching interests";
+  before.globalTravelPreference="private_chauffeur_car_suv";
+  before.budgetPreference="premium";before.travelPace="relaxed";before.accessibilityRequirements="Step-free access";
+  before.experienceParticipants={[before.selectedExperienceIds[0]]:{adults:2,children:1,infants:0}};
+  before.selectedStayIdsByDestination={galle:"stay"};before.selectedVehicleId="vehicle";before.selectedGuideId="guide";
+  before.selectedPricingPlanIds={[`experience:${before.selectedExperienceIds[0]}`]:"plan","vehicle:vehicle":"vehicle-plan"};
+  before.travelPreferencesByLeg={"galle:mirissa":{fromDestinationId:"galle",toDestinationId:"mirissa",travelPreference:"scenic_train"}};
+  const snapshot=structuredClone(before),after=startCustomJourney(before,true)!;
+  assert.equal(after.currentStep,1);
+  for(const field of ["selectedDestinationIds","selectedExperienceIds"] as const)assert.deepEqual(after[field],[]);
+  for(const field of ["destinationPreferences","experienceParticipants","selectedPricingPlanIds","selectedStayIdsByDestination","travelPreferencesByLeg"] as const)assert.deepEqual(after[field],{});
+  assert.equal(after.selectedVehicleId,null);assert.equal(after.selectedGuideId,null);
+  for(const field of ["selectedThemeIds","travelDates","travellerCounts","pickup","dropoff","journeyGuidePreference","journeyGuideLanguages","journeyGuideNotes","globalTravelPreference","budgetPreference","travelPace","accessibilityRequirements"] as const)assert.deepEqual(after[field],before[field],field);
+  assert.deepEqual(before,snapshot,"reset must not mutate the previous draft");
 });

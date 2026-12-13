@@ -41,7 +41,7 @@ export function applyEditionSuggestion(
   const legs=completeJourneyLegs(selectedDestinationIds,Boolean(state.pickup.type),Boolean(state.dropoff.type));
   return {
     ...state,
-    currentStep:options.mode==="use"?2:1,
+    currentStep:options.mode==="use"?3:1,
     selectedDestinationIds,
     selectedExperienceIds,
     destinationPreferences,

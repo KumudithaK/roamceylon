@@ -2,31 +2,26 @@
 
 import Image from "next/image";
 import {ArrowRight,Compass,MapPin,MoonStar,Sparkles} from "lucide-react";
-import {useId,useMemo,useState,type MouseEvent} from "react";
+import {useId,useMemo} from "react";
 import {useTranslation} from "@/components/i18n/locale-provider";
 import {Button} from "@/components/ui/button";
-import {Dialog,DialogContent} from "@/components/ui/dialog";
 import {editionDisplayName} from "@/lib/brand";
 import {suggestEditionJourneys,type EditionSuggestion} from "@/lib/journey/edition-recommendations";
 import type {JourneyBootstrap} from "@/lib/journey/journey-service";
-import {useDialogFocusReturn} from "@/lib/ui/use-dialog-focus-return";
 
 type SuggestionMode="use"|"customise";
 type PreviewProps={
   data:JourneyBootstrap;
   selectedThemeIds:string[];
-  hasWishlist:boolean;
   onApply:(suggestion:EditionSuggestion,mode:SuggestionMode)=>void;
   onBuildOwn:()=>void;
 };
 
-export function EditionSuggestionPreview({data,selectedThemeIds,hasWishlist,onApply,onBuildOwn}:PreviewProps){
+export function EditionSuggestionPreview({data,selectedThemeIds,onApply,onBuildOwn}:PreviewProps){
   const {t}=useTranslation();
   const headingId=useId();
   const suggestions=useMemo(()=>suggestEditionJourneys(data,selectedThemeIds),[data,selectedThemeIds]);
   const suggestion=suggestions[0];
-  const [pending,setPending]=useState<{id:string;mode:SuggestionMode}|null>(null);
-  const rememberOpener=useDialogFocusReturn(Boolean(pending));
   const selectedThemes=data.themes.filter(theme=>selectedThemeIds.includes(theme.id));
   const destinationsById=useMemo(()=>new Map(data.destinations.map(destination=>[destination.id,destination])),[data.destinations]);
   const experiencesById=useMemo(()=>new Map(data.experiences.map(experience=>[experience.id,experience])),[data.experiences]);
@@ -36,17 +31,9 @@ export function EditionSuggestionPreview({data,selectedThemeIds,hasWishlist,onAp
     experience:experiencesById.get(stop.experienceId)
   }))??[];
   const complete=Boolean(suggestion&&stops.length>=3&&stops.every(stop=>stop.destination&&stop.experience));
-  const choose=(event:MouseEvent<HTMLButtonElement>,mode:SuggestionMode)=>{
+  const choose=(mode:SuggestionMode)=>{
     if(!suggestion||!complete)return;
-    if(hasWishlist){rememberOpener(event.currentTarget);setPending({id:suggestion.id,mode});return}
     onApply(suggestion,mode);
-  };
-  const confirm=()=>{
-    if(!pending)return;
-    const current=suggestions.find(item=>item.id===pending.id);
-    const mode=pending.mode;
-    setPending(null);
-    if(current)onApply(current,mode);
   };
 
   return <section aria-labelledby={headingId} className="mt-10 min-w-0" data-testid="edition-suggestion">
@@ -108,11 +95,11 @@ export function EditionSuggestionPreview({data,selectedThemeIds,hasWishlist,onAp
 
       <div className="border-t border-forest/15 bg-sand/35 p-5 sm:p-8">
         <div className="grid gap-3 sm:grid-cols-2" data-testid="itinerary-actions">
-          <Button type="button" variant="primary" onClick={event=>choose(event,"use")} className="w-full">{t("Use this itinerary")}<ArrowRight className="size-4 shrink-0" aria-hidden="true"/></Button>
-          <Button type="button" variant="outline" onClick={event=>choose(event,"customise")} className="w-full text-forest">{t("Customise this journey")}</Button>
+          <Button type="button" variant="primary" onClick={()=>choose("use")} className="w-full">{t("Use this itinerary")}<ArrowRight className="size-4 shrink-0" aria-hidden="true"/></Button>
+          <Button type="button" variant="outline" onClick={()=>choose("customise")} className="w-full text-forest">{t("Customise this journey")}</Button>
           <Button type="button" variant="accent" size="lg" onClick={onBuildOwn} className="w-full sm:col-span-2">{t("Build my own journey")}<ArrowRight className="size-4 shrink-0" aria-hidden="true"/></Button>
         </div>
-        <p className="mt-4 text-center text-xs leading-6 text-stone">{t("Review the suggested experiences next, or customise the places first. Dates, travellers and participation remain yours to confirm.")}</p>
+        <p className="mt-4 text-center text-xs leading-6 text-stone">{t("Every choice stays editable. Use this itinerary to continue to preferences, customise to edit destinations and experiences, or build your own from a blank route.")}</p>
       </div>
     </div>:<div className="border-y border-forest/20 bg-sand/35 px-6 py-9 sm:px-8" data-testid="edition-suggestion-unavailable">
       <Compass className="size-7 text-gold" aria-hidden="true"/>
@@ -120,16 +107,5 @@ export function EditionSuggestionPreview({data,selectedThemeIds,hasWishlist,onAp
       <p className="mt-3 max-w-xl text-sm leading-7 text-stone">{t(selectedThemes.length?"We do not yet have a complete suggested route covering all your Editions. You can choose your destinations and experiences freely.":"Pick one or more Editions to explore a suggested route, or choose the places yourself.")}</p>
     </div>}
 
-    <Dialog open={Boolean(pending)} onOpenChange={open=>{if(!open)setPending(null)}}>
-      <DialogContent title={t("Replace your current wishlist?")} description={t("Confirm before replacing your current destinations and experiences.")}>
-        <div data-testid="wishlist-confirmation">
-          <p className="text-sm leading-7 text-stone">{t("This replaces your current destinations and experiences with the suggested route. Your dates, travellers and other compatible preferences are kept.")}</p>
-          <div className="mt-7 grid gap-3">
-            <Button type="button" variant="outline" onClick={()=>setPending(null)}>{t("Keep my wishlist")}</Button>
-            <Button type="button" variant="accent" onClick={confirm}>{t("Replace with this itinerary")}</Button>
-          </div>
-        </div>
-      </DialogContent>
-    </Dialog>
   </section>;
 }
