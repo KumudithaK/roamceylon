@@ -1,6 +1,6 @@
 # Partner interface — minimal refinement
 
-14 December 2026. The owner rejected the first local visual direction and selected **Minimal and refined — quiet layout, compact application**. This revision is local on `codex/partner-minimal-refinement-20261214`, from retained first-draft source `1e429fbff009f2567420a8a9b99452b1ae8eb26e`. No push, staging access or deployment is authorised by this local review.
+14 December 2026. The owner rejected the first local visual direction and selected **Minimal and refined — quiet layout, compact application**. This revision is local on `codex/partner-minimal-refinement-20261214`, from retained first-draft source `1e429fbff009f2567420a8a9b99452b1ae8eb26e`. The initial review was local only. The owner subsequently approved staging publication on 14 December 2026, including an outlined Journey Builder action.
 
 ## Current review
 
@@ -17,4 +17,12 @@ The landing page is shorter: one small landscape image, a plain introduction, th
 
 The submission/review/conversion APIs, shared validation helpers, global brand styles, financial rules, deployment protections and Human UAT HOLD remain unchanged. The first local design remains in its branch and in `partner-recruitment-first-draft-20261214.zip` in the coordination evidence folder, SHA256 `2fa35ffb8ee8de57ee2cb9b0a2fb78ce91c1b3518ea061a637e1920924434b20`.
 
-Pending: owner design review, then separately approved staging publication/verification. Production/domain decisions remain separate.
+## Approved staging publication
+
+The accepted design will be published only to the existing staging alias for project `prj_1UyIsBoedY2TF9rhHZhfywZ61pp0`. The actual desktop header and mobile menu now highlight Partner with us in forest green, with Plan Your Journey outlined in forest green; the isolated preview mirrors the outline. Existing journey routes and booking logic remain unchanged.
+
+Publish this feature branch at its exact reviewed source SHA using the existing Preview environment context `commercial-readiness/staging`. Verify candidate rendering, both header actions, three partner-type links and form navigation without submitting an application or uploading a file. Then assign the existing staging alias once and independently verify it. Retain current deployment `dpl_EBTvk6KPSZLa2UYZ2YMRuEeWoyHt` (source `c995a56dae891c403341e120217eb4f4d6d2a7b9`) as rollback. Stop on source/environment/protection drift, unexpected writes, or ambiguous protected actions; no automatic retries.
+
+The protected Git branch, Production, DNS, database, financial rules and Human UAT HOLD remain outside this publication. A final release evidence record will identify the actual result.
+
+Pending: staging publication and bounded visual/navigation verification. Production/domain decisions remain separate.

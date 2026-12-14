@@ -31,8 +31,8 @@ export function SiteHeader(){
         {publicNavigation.map(({label,href})=><Link key={href} href={href} aria-current={isActiveNavigation(pathname,href)?"page":undefined} className="inline-flex min-h-11 items-center border-b border-transparent text-sm font-medium transition-colors hover:border-gold aria-[current=page]:border-gold">{t(label)}</Link>)}
       </nav>
       <div className="hidden items-center gap-2 xl:flex">
-        <Button asChild variant="outline" size="sm" className="border-gold/70 text-forest hover:border-gold hover:bg-gold/10"><Link href="/partners">{t("Partner with us")}</Link></Button>
-        <Button asChild className="whitespace-nowrap"><Link href={journeyLaunchHref}>{t(brand.primaryCta)}</Link></Button>
+        <Button asChild size="sm" className="whitespace-nowrap"><Link href="/partners">{t("Partner with us")}</Link></Button>
+        <Button asChild variant="outline" size="sm" className="whitespace-nowrap border-forest/40 text-forest hover:border-forest"><Link href={journeyLaunchHref}>{t(brand.primaryCta)}</Link></Button>
         <div className="ml-1 flex items-center border-l border-forest/15 pl-3"><LanguageSelector align="end"/></div>
       </div>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -40,8 +40,8 @@ export function SiteHeader(){
         <DialogContent title={t("Explore ELAVA8 TRAVELS")} description={t("Public navigation and journey planning. Close this menu with Escape or the close button.")}>
           <nav className="grid gap-2" aria-label={t("Mobile primary")}>
             {publicNavigation.map(({label,href})=><DialogClose asChild key={href}><Link href={href} aria-current={isActiveNavigation(pathname,href)?"page":undefined} className="flex min-h-12 items-center rounded-md px-3 text-lg hover:bg-sand aria-[current=page]:bg-sand">{t(label)}</Link></DialogClose>)}
-            <DialogClose asChild><Button asChild variant="outline" className="mt-2 border-gold/70"><Link href="/partners">{t("Partner with us")}</Link></Button></DialogClose>
-            <DialogClose asChild><Button asChild className="mt-4"><Link href={journeyLaunchHref}>{t(brand.primaryCta)}</Link></Button></DialogClose>
+            <DialogClose asChild><Button asChild className="mt-2"><Link href="/partners">{t("Partner with us")}</Link></Button></DialogClose>
+            <DialogClose asChild><Button asChild variant="outline" className="mt-2 border-forest/40 text-forest hover:border-forest"><Link href={journeyLaunchHref}>{t(brand.primaryCta)}</Link></Button></DialogClose>
           </nav>
           <LanguageSelector variant="panel"/>
         </DialogContent>
